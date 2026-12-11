@@ -13,7 +13,11 @@ ROOT=Path(os.getenv('DATA_DIR','./state'));ROOT.mkdir(parents=True,exist_ok=True
 DB=ROOT/'app.sqlite';CP=ROOT/'checkpoint.sqlite'
 TOKEN=os.getenv('DEMO_API_TOKEN','');REVIEW=os.getenv('REVIEW_TOKEN','')
 if len(TOKEN)<20 or len(REVIEW)<20 or TOKEN==REVIEW:raise RuntimeError('Configure distinct long DEMO_API_TOKEN and REVIEW_TOKEN')
-TENANT=os.getenv('PINECONE_TENANT','demo-tenant');RAG=os.getenv('LIVE_RAG','false').lower()=='true';GEMINI=os.getenv('LIVE_GEMINI','false').lower()=='true';DRAFT=os.getenv('ENABLE_LIVE_DRAFT_EVALUATION','false').lower()=='true'
+TENANT=os.getenv('PINECONE_TENANT','demo-tenant');
+RAG=os.getenv('LIVE_RAG','false').lower()=='true';
+GEMINI=os.getenv('LIVE_GEMINI','false').lower()=='true';
+LIVE_CALIBRATED=os.getenv('LIVE_CALIBRATED','false').lower()=='true';
+DRAFT=os.getenv('ENABLE_LIVE_DRAFT_EVALUATION','false').lower()=='true'
 SENSITIVE=('hacked','fraud','stolen','data breach','unauthorized charge')
 ORDERS={'ORD-100':('alice','In transit'),'ORD-200':('bob','Delivered')};TICKETS={'TCK-100':('alice','Open'),'TCK-200':('bob','Closed')}
 lock=threading.RLock();store=None;chain=None;graph=None
@@ -149,7 +153,7 @@ class Review(BaseModel):
  approved:bool
 def present(s):return {'route':s.get('route'),'answer':s.get('answer'),'reason':s.get('reason'),'sources':s.get('sources',[]),'pending_approval':bool(s.get('__interrupt__')),'tool_result':s.get('ticket',{}),'history_count':len(s.get('history',[]))}
 @app.get('/health')
-def health():return {'status':'ok','live_rag':RAG,'live_gemini':GEMINI,'live_calibrated':False}
+def health():return {'status':'ok','live_rag':RAG,'live_gemini':GEMINI,'live_calibrated':LIVE_CALIBRATED}
 @app.post('/support')
 def support(req:Inquiry,x_demo_token:str|None=Header(default=None)):
  authorize(x_demo_token,TOKEN)
