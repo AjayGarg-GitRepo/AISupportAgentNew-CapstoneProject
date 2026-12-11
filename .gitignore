@@ -1,0 +1,6 @@
+.env
+state/
+*.sqlite*
+__pycache__/
+.pytest_cache/
+evaluation_results*.csv
