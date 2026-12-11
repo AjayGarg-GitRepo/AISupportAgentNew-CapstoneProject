@@ -8,6 +8,7 @@ from langgraph.graph import StateGraph,START,END
 from langgraph.types import interrupt,Command
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langsmith import traceable
+from langsmith.run_helpers import tracing_context
 
 ROOT=Path(os.getenv('DATA_DIR','./state'));ROOT.mkdir(parents=True,exist_ok=True)
 DB=ROOT/'app.sqlite';CP=ROOT/'checkpoint.sqlite'
